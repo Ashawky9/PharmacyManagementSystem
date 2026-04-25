@@ -1,0 +1,306 @@
+[
+  {
+    "model": "pharmacy.category",
+    "pk": 1,
+    "fields": {
+      "name": "أدوية",
+      "description": "الأدوية والمستحضرات الطبية",
+      "parent": null,
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "pharmacy.category",
+    "pk": 2,
+    "fields": {
+      "name": "مستلزمات طبية",
+      "description": "مستلزمات طبية وأجهزة",
+      "parent": null,
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "pharmacy.category",
+    "pk": 3,
+    "fields": {
+      "name": "مستحضرات تجميل",
+      "description": "منتجات العناية بالبشرة والشعر",
+      "parent": null,
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "pharmacy.category",
+    "pk": 4,
+    "fields": {
+      "name": "فيتامينات ومكملات",
+      "description": "فيتامينات ومكملات غذائية",
+      "parent": null,
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "pharmacy.supplier",
+    "pk": 1,
+    "fields": {
+      "name": "شركة الأدوية العربية",
+      "phone": "01234567890",
+      "email": "info@arabpharma.com",
+      "address": "القاهرة - مصر",
+      "tax_number": "123456789",
+      "notes": "مورد رئيسي للأدوية",
+      "is_active": true,
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "pharmacy.supplier",
+    "pk": 2,
+    "fields": {
+      "name": "المستلزمات الطبية المتحدة",
+      "phone": "01123456789",
+      "email": "sales@medical-sup.com",
+      "address": "الإسكندرية - مصر",
+      "tax_number": "987654321",
+      "notes": "مورد للمستلزمات الطبية",
+      "is_active": true,
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "pharmacy.supplier",
+    "pk": 3,
+    "fields": {
+      "name": "شركة الجمال للتجميل",
+      "phone": "01098765432",
+      "email": "info@beauty.com",
+      "address": "الجيزة - مصر",
+      "tax_number": "456789123",
+      "notes": "منتجات تجميل أصلية",
+      "is_active": true,
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "pharmacy.product",
+    "pk": 1,
+    "fields": {
+      "code": "MED001",
+      "barcode": "6281002001234",
+      "name": "باراسيتامول 500 مجم",
+      "scientific_name": "Acetaminophen",
+      "category": 1,
+      "product_type": "medicine",
+      "quantity": 150.00,
+      "min_quantity": 30.00,
+      "unit": "علبة",
+      "purchase_price": 8.50,
+      "selling_price": 15.00,
+      "wholesale_price": 12.00,
+      "expiry_date": "2026-12-31",
+      "manufacturing_date": "2024-01-15",
+      "batch_number": "BATCH-001",
+      "supplier": 1,
+      "requires_prescription": false,
+      "description": "مسكن للآلام وخافض للحرارة",
+      "side_effects": "قد يسبب غثيان في بعض الحالات",
+      "storage_conditions": "يحفظ في مكان جاف بدرجة حرارة أقل من 25°م",
+      "is_active": true,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "pharmacy.product",
+    "pk": 2,
+    "fields": {
+      "code": "MED002",
+      "barcode": "6281002001235",
+      "name": "ايبوبروفين 400 مجم",
+      "scientific_name": "Ibuprofen",
+      "category": 1,
+      "product_type": "medicine",
+      "quantity": 100.00,
+      "min_quantity": 25.00,
+      "unit": "علبة",
+      "purchase_price": 12.00,
+      "selling_price": 25.00,
+      "wholesale_price": 20.00,
+      "expiry_date": "2026-10-30",
+      "manufacturing_date": "2024-02-20",
+      "batch_number": "BATCH-002",
+      "supplier": 1,
+      "requires_prescription": false,
+      "description": "مضاد للالتهابات ومسكن للآلام",
+      "side_effects": "قد يسبب اضطرابات في المعدة",
+      "storage_conditions": "يحفظ في مكان جاف بعيداً عن الضوء",
+      "is_active": true,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "pharmacy.product",
+    "pk": 3,
+    "fields": {
+      "code": "MED003",
+      "barcode": "6281002001236",
+      "name": "أموكسيسيلين 500 مجم",
+      "scientific_name": "Amoxicillin",
+      "category": 1,
+      "product_type": "medicine",
+      "quantity": 80.00,
+      "min_quantity": 20.00,
+      "unit": "علبة",
+      "purchase_price": 18.00,
+      "selling_price": 35.00,
+      "wholesale_price": 28.00,
+      "expiry_date": "2025-08-15",
+      "manufacturing_date": "2023-09-10",
+      "batch_number": "BATCH-003",
+      "supplier": 1,
+      "requires_prescription": true,
+      "description": "مضاد حيوي واسع المجال",
+      "side_effects": "قد يسبب حساسية لدى بعض المرضى",
+      "storage_conditions": "يحفظ في الثلاجة بين 2-8°م",
+      "is_active": true,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "pharmacy.product",
+    "pk": 4,
+    "fields": {
+      "code": "MED004",
+      "barcode": "6281002001237",
+      "name": "فيتامين سي 1000 مجم",
+      "scientific_name": "Vitamin C",
+      "category": 4,
+      "product_type": "medicine",
+      "quantity": 200.00,
+      "min_quantity": 50.00,
+      "unit": "شريط",
+      "purchase_price": 25.00,
+      "selling_price": 45.00,
+      "wholesale_price": 38.00,
+      "expiry_date": "2026-06-30",
+      "manufacturing_date": "2024-03-01",
+      "batch_number": "VIT-C-001",
+      "supplier": 1,
+      "requires_prescription": false,
+      "description": "مقوي للمناعة ومضاد للأكسدة",
+      "side_effects": "نادر الحدوث",
+      "storage_conditions": "يحفظ في مكان بارد وجاف",
+      "is_active": true,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "pharmacy.product",
+    "pk": 5,
+    "fields": {
+      "code": "SUP001",
+      "barcode": "6281002001238",
+      "name": "ضمادات معقمة",
+      "scientific_name": "",
+      "category": 2,
+      "product_type": "medical_supply",
+      "quantity": 500.00,
+      "min_quantity": 100.00,
+      "unit": "قطعة",
+      "purchase_price": 2.00,
+      "selling_price": 5.00,
+      "wholesale_price": 3.50,
+      "expiry_date": "2027-01-01",
+      "manufacturing_date": "2024-01-01",
+      "batch_number": "SUP-001",
+      "supplier": 2,
+      "requires_prescription": false,
+      "description": "ضمادات طبية معقمة بأحجام مختلفة",
+      "side_effects": "",
+      "storage_conditions": "يحفظ في مكان جاف ومعقم",
+      "is_active": true,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "pharmacy.product",
+    "pk": 6,
+    "fields": {
+      "code": "COS001",
+      "barcode": "6281002001239",
+      "name": "كريم ترطيب",
+      "scientific_name": "",
+      "category": 3,
+      "product_type": "cosmetic",
+      "quantity": 120.00,
+      "min_quantity": 30.00,
+      "unit": "أنبوبة",
+      "purchase_price": 30.00,
+      "selling_price": 60.00,
+      "wholesale_price": 50.00,
+      "expiry_date": "2026-12-31",
+      "manufacturing_date": "2024-02-01",
+      "batch_number": "COS-001",
+      "supplier": 3,
+      "requires_prescription": false,
+      "description": "كريم مرطب للبشرة الجافة",
+      "side_effects": "قد يسبب حساسية للبشرة الحساسة",
+      "storage_conditions": "يحفظ في مكان بارد",
+      "is_active": true,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "pharmacy.customer",
+    "pk": 1,
+    "fields": {
+      "name": "أحمد محمد علي",
+      "phone": "01012345678",
+      "email": "ahmed@example.com",
+      "address": "القاهرة - مصر",
+      "birth_date": "1985-05-15",
+      "medical_history": "لا يوجد أمراض مزمنة",
+      "allergies": "حساسية من البنسلين",
+      "points": 150,
+      "total_purchases": 1500.00,
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "pharmacy.customer",
+    "pk": 2,
+    "fields": {
+      "name": "سارة أحمد إبراهيم",
+      "phone": "01123456789",
+      "email": "sara@example.com",
+      "address": "الإسكندرية - مصر",
+      "birth_date": "1990-08-22",
+      "medical_history": "ضغط الدم",
+      "allergies": "لا يوجد",
+      "points": 320,
+      "total_purchases": 3200.00,
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "pharmacy.customer",
+    "pk": 3,
+    "fields": {
+      "name": "محمد عبد الله",
+      "phone": "01234567890",
+      "email": "mohamed@example.com",
+      "address": "الجيزة - مصر",
+      "birth_date": "1978-12-10",
+      "medical_history": "السكري",
+      "allergies": "حساسية من الأسبرين",
+      "points": 85,
+      "total_purchases": 850.00,
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  }
+]

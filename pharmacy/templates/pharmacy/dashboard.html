@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة الصيدلية - لوحة التحكم الاحترافية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* جميع الأنماط كما هي - لم تتغير */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Cairo', sans-serif; background: #f5f7fb; overflow-x: hidden; }
+        .sidebar { position: fixed; right: 0; top: 0; width: 280px; height: 100%; background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; z-index: 1000; transition: all 0.3s ease; box-shadow: -5px 0 30px rgba(0,0,0,0.1); }
+        .sidebar-header { padding: 30px 20px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-header h3 { font-size: 24px; font-weight: 700; margin-bottom: 5px; }
+        .nav-menu { padding: 20px 0; }
+        .nav-item { list-style: none; margin: 5px 15px; }
+        .nav-link { display: flex; align-items: center; padding: 12px 20px; color: white; text-decoration: none; border-radius: 10px; transition: all 0.3s ease; font-weight: 500; }
+        .nav-link i { margin-left: 15px; width: 20px; font-size: 18px; }
+        .nav-link:hover { background: rgba(255,255,255,0.1); transform: translateX(-5px); }
+        .main-content { margin-right: 280px; padding: 20px; transition: all 0.3s ease; }
+        .top-bar { background: white; border-radius: 15px; padding: 15px 30px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .page-title h2 { font-size: 24px; color: #333; font-weight: 600; }
+        .user-info { position: relative; display: flex; align-items: center; gap: 20px; }
+        .notification-icon { position: relative; cursor: pointer; }
+        .notification-icon i { font-size: 24px; color: #666; }
+        .notification-badge { position: absolute; top: -5px; right: -5px; background: #ff4757; color: white; border-radius: 50%; width: 18px; height: 18px; font-size: 10px; display: flex; align-items: center; justify-content: center; }
+        .user-avatar { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 5px 10px; border-radius: 10px; transition: background 0.3s ease; }
+        .user-avatar:hover { background: #f0f0f0; }
+        .user-menu { position: absolute; top: 60px; left: 0; background: white; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); min-width: 200px; z-index: 1000; overflow: hidden; }
+        .user-menu a { display: flex; align-items: center; gap: 10px; padding: 12px 20px; color: #333; text-decoration: none; transition: background 0.3s ease; }
+        .user-menu a:hover { background: #f5f5f5; }
+        .notifications-panel { position: absolute; top: 60px; left: 0; width: 350px; background: white; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); z-index: 1000; }
+        .notifications-header { padding: 15px 20px; border-bottom: 1px solid #e0e0e0; display: flex; justify-content: space-between; }
+        .notifications-list { max-height: 400px; overflow-y: auto; }
+        .notification-item { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
+        .notification-item:hover { background: #f8f9fa; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; margin-bottom: 30px; }
+        .stat-card { background: white; border-radius: 20px; padding: 25px; transition: all 0.3s ease; box-shadow: 0 5px 20px rgba(0,0,0,0.08); }
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .stat-icon { width: 60px; height: 60px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 15px; display: flex; align-items: center; justify-content: center; }
+        .stat-icon i { font-size: 30px; color: white; }
+        .stat-value { font-size: 36px; font-weight: 700; color: #333; margin-bottom: 10px; }
+        .stat-label { color: #666; font-size: 14px; font-weight: 500; }
+        .charts-section { display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 25px; margin-bottom: 30px; }
+        .chart-card { background: white; border-radius: 20px; padding: 25px; box-shadow: 0 5px 20px rgba(0,0,0,0.08); transition: all 0.3s ease; }
+        .chart-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,0.12); }
+        .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+        .chart-header h3 { color: #333; font-size: 18px; font-weight: 600; margin: 0; }
+        .chart-header h3 i { color: #667eea; margin-left: 10px; }
+        .chart-controls { display: flex; gap: 10px; }
+        .chart-select { padding: 8px 15px; border: 1px solid #e0e0e0; border-radius: 8px; font-family: 'Cairo', sans-serif; font-size: 14px; cursor: pointer; background: white; }
+        .chart-export-btn { background: #667eea; color: white; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; transition: all 0.3s ease; }
+        .chart-export-btn:hover { background: #5a67d8; transform: scale(1.05); }
+        .chart-stats { display: flex; justify-content: space-around; margin-top: 20px; padding-top: 15px; border-top: 1px solid #e0e0e0; }
+        .chart-stats .stat-item { text-align: center; }
+        .chart-stats .stat-label { font-size: 12px; color: #666; display: block; }
+        .chart-stats .stat-value { font-size: 18px; font-weight: bold; color: #667eea; margin-top: 5px; display: block; }
+        .chart-legend { margin-top: 15px; display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; }
+        .inventory-stats { display: flex; justify-content: space-around; margin-top: 20px; gap: 10px; }
+        .inventory-stat { flex: 1; text-align: center; padding: 10px; border-radius: 10px; background: #f8f9fa; }
+        .inventory-stat.good { border-right: 3px solid #4caf50; }
+        .inventory-stat.warning { border-right: 3px solid #ff9800; }
+        .inventory-stat.danger { border-right: 3px solid #f44336; }
+        .inventory-stat i { font-size: 24px; margin-bottom: 5px; display: block; }
+        .inventory-stat.good i { color: #4caf50; }
+        .inventory-stat.warning i { color: #ff9800; }
+        .inventory-stat.danger i { color: #f44336; }
+        .inventory-stat span { font-size: 12px; color: #666; display: block; }
+        .inventory-stat strong { font-size: 20px; font-weight: bold; color: #333; display: block; margin-top: 5px; }
+        .payment-details { margin-top: 15px; display: flex; flex-direction: column; gap: 8px; }
+        .payment-item { display: flex; justify-content: space-between; padding: 8px; background: #f8f9fa; border-radius: 8px; }
+        .top-products-list { margin-top: 15px; max-height: 200px; overflow-y: auto; }
+        .top-product-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #e0e0e0; }
+        .top-product-rank { width: 30px; height: 30px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+        .daily-summary { margin-top: 15px; text-align: center; font-size: 14px; color: #666; }
+        .alert-card { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); border-radius: 15px; padding: 20px; margin-bottom: 30px; display: flex; justify-content: space-between; cursor: pointer; }
+        .quick-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 30px; }
+        .action-btn { background: white; border: none; padding: 15px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 10px; font-family: 'Cairo', sans-serif; font-weight: 600; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .action-btn:hover { transform: translateY(-2px); }
+        @media (max-width: 768px) { .sidebar { transform: translateX(100%); } .main-content { margin-right: 0; } .charts-section { grid-template-columns: 1fr; } .inventory-stats { flex-direction: column; } .chart-stats { flex-direction: column; gap: 10px; } }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-hospital-user" style="font-size: 50px; margin-bottom: 15px;"></i>
+            <h3>صيدلية</h3>
+            <p>نظام إدارة متكامل</p>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item"><a href="/" class="nav-link"><i class="fas fa-tachometer-alt"></i> لوحة التحكم</a></li>
+            <li class="nav-item"><a href="/pos/" class="nav-link"><i class="fas fa-cash-register"></i> نقطة البيع</a></li>
+            <li class="nav-item"><a href="/codes/" class="nav-link"><i class="fas fa-qrcode"></i> نظام التكويد</a></li>
+            <li class="nav-item"><a href="/admin/pharmacy/product/" class="nav-link"><i class="fas fa-capsules"></i> المنتجات</a></li>
+            <li class="nav-item"><a href="/admin/pharmacy/sale/" class="nav-link"><i class="fas fa-shopping-cart"></i> المبيعات</a></li>
+            <li class="nav-item"><a href="/admin/pharmacy/customer/" class="nav-link"><i class="fas fa-users"></i> العملاء</a></li>
+            <li class="nav-item"><a href="/admin/pharmacy/supplier/" class="nav-link"><i class="fas fa-truck"></i> الموردين</a></li>
+            <li class="nav-item"><a href="/admin/" class="nav-link"><i class="fas fa-user-shield"></i> لوحة الإدارة</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <div class="top-bar">
+            <div class="page-title">
+                <h2>مرحباً بك في لوحة التحكم</h2>
+                <p>نظرة عامة على أداء الصيدلية</p>
+            </div>
+            <div class="user-info">
+                <div class="notification-icon" onclick="toggleNotifications()">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge" id="notificationsCount">0</span>
+                </div>
+                <div class="user-avatar" onclick="toggleUserMenu()">
+                    <i class="fas fa-user-circle" style="font-size: 40px; color: #667eea;"></i>
+                    <span id="userName">مرحباً بك</span>
+                    <i class="fas fa-chevron-down" style="font-size: 12px; margin-right: 5px;"></i>
+                </div>
+                <div class="user-menu" id="userMenu" style="display: none;">
+                    <a href="/admin/"><i class="fas fa-tachometer-alt"></i> لوحة التحكم</a>
+                    <a href="/admin/password_change/"><i class="fas fa-key"></i> تغيير كلمة المرور</a>
+                    <a href="/admin/logout/"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
+                </div>
+                <div class="notifications-panel" id="notificationsPanel" style="display: none;">
+                    <div class="notifications-header"><h4>الإشعارات</h4></div>
+                    <div class="notifications-list" id="notificationsList"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <button class="action-btn" onclick="window.location.href='/admin/pharmacy/product/add/'"><i class="fas fa-plus-circle"></i> إضافة منتج</button>
+            <button class="action-btn" onclick="window.location.href='/admin/pharmacy/sale/add/'"><i class="fas fa-cart-plus"></i> فاتورة جديدة</button>
+            <button class="action-btn" onclick="window.location.href='/api/export/products/'"><i class="fas fa-file-excel"></i> تقرير المنتجات</button>
+            <button class="action-btn" onclick="window.location.href='/api/export/sales/'"><i class="fas fa-file-excel"></i> تقرير المبيعات</button>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-header"><div class="stat-icon"><i class="fas fa-capsules"></i></div></div><div class="stat-value" id="productsCount">-</div><div class="stat-label">إجمالي المنتجات</div></div>
+            <div class="stat-card"><div class="stat-header"><div class="stat-icon"><i class="fas fa-users"></i></div></div><div class="stat-value" id="customersCount">-</div><div class="stat-label">العملاء</div></div>
+            <div class="stat-card"><div class="stat-header"><div class="stat-icon"><i class="fas fa-chart-line"></i></div></div><div class="stat-value" id="todaySales">-</div><div class="stat-label">مبيعات اليوم</div></div>
+            <div class="stat-card"><div class="stat-header"><div class="stat-icon"><i class="fas fa-chart-bar"></i></div></div><div class="stat-value" id="monthSales">-</div><div class="stat-label">مبيعات الشهر</div></div>
+        </div>
+
+        <!-- القسم الأول من الرسوم البيانية -->
+        <div class="charts-section">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3><i class="fas fa-chart-line"></i> تحليل المبيعات الشهرية</h3>
+                    <div class="chart-controls">
+                        <select id="yearSelect" onchange="updateSalesChart()" class="chart-select">
+                            <option value="2024">2024</option>
+                            <option value="2025">2025</option>
+                            <option value="2026" selected>2026</option>
+                        </select>
+                        <button onclick="exportChartAsImage('salesChart')" class="chart-export-btn"><i class="fas fa-download"></i></button>
+                    </div>
+                </div>
+                <canvas id="salesChart" style="max-height: 350px;"></canvas>
+                <div class="chart-stats">
+                    <div class="stat-item"><span class="stat-label">إجمالي المبيعات:</span><span class="stat-value" id="totalSales">0 ج.م</span></div>
+                    <div class="stat-item"><span class="stat-label">متوسط المبيعات:</span><span class="stat-value" id="avgSales">0 ج.م</span></div>
+                    <div class="stat-item"><span class="stat-label">أعلى شهر:</span><span class="stat-value" id="topMonth">-</span></div>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3><i class="fas fa-chart-pie"></i> توزيع المنتجات</h3>
+                    <div class="chart-controls">
+                        <select id="productTypeSelect" onchange="updateProductsChart()" class="chart-select">
+                            <option value="all">جميع المنتجات</option>
+                            <option value="medicine">أدوية</option>
+                            <option value="medical_supply">مستلزمات طبية</option>
+                            <option value="cosmetic">مستحضرات تجميل</option>
+                        </select>
+                    </div>
+                </div>
+                <canvas id="productsChart" style="max-height: 350px;"></canvas>
+                <div class="chart-legend" id="productsLegend"></div>
+            </div>
+        </div>
+
+        <!-- القسم الثاني من الرسوم البيانية -->
+        <div class="charts-section" style="grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));">
+            <div class="chart-card">
+                <h3><i class="fas fa-boxes"></i> حالة المخزون</h3>
+                <canvas id="inventoryChart" style="max-height: 300px;"></canvas>
+                <div class="inventory-stats">
+                    <div class="inventory-stat good"><i class="fas fa-check-circle"></i><span>منتجات متوفرة</span><strong id="goodStock">0</strong></div>
+                    <div class="inventory-stat warning"><i class="fas fa-exclamation-triangle"></i><span>مخزون منخفض</span><strong id="lowStock">0</strong></div>
+                    <div class="inventory-stat danger"><i class="fas fa-times-circle"></i><span>منتهي الصلاحية</span><strong id="expiredStock">0</strong></div>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h3><i class="fas fa-credit-card"></i> طرق الدفع</h3>
+                <canvas id="paymentChart" style="max-height: 300px;"></canvas>
+                <div class="payment-details" id="paymentDetails"></div>
+            </div>
+
+            <div class="chart-card">
+                <h3><i class="fas fa-trophy"></i> أفضل 5 منتجات مبيعاً</h3>
+                <canvas id="topProductsChart" style="max-height: 300px;"></canvas>
+                <div class="top-products-list" id="topProductsList"></div>
+            </div>
+
+            <div class="chart-card">
+                <h3><i class="fas fa-calendar-day"></i> المبيعات اليومية (آخر 7 أيام)</h3>
+                <canvas id="dailySalesChart" style="max-height: 300px;"></canvas>
+                <div class="daily-summary" id="dailySummary"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // متغيرات عامة للرسوم البيانية
+        let salesChart, productsChart, inventoryChart, paymentChart, topProductsChart, dailySalesChart;
+
+        // ==================== دوال البيانات الأساسية ====================
+        async function fetchDashboardData() {
+            try {
+                const response = await fetch('/api/dashboard/stats/');
+                const data = await response.json();
+                document.getElementById('productsCount').textContent = data.total_products || 0;
+                document.getElementById('customersCount').textContent = data.total_customers || 0;
+                document.getElementById('todaySales').textContent = (data.today_sales || 0).toFixed(2) + ' ج.م';
+                document.getElementById('monthSales').textContent = (data.month_sales || 0).toFixed(2) + ' ج.م';
+            } catch (error) { console.error('Error fetching dashboard:', error); }
+        }
+
+        async function fetchCurrentUser() {
+            try {
+                const response = await fetch('/api/auth/user/');
+                if (response.ok) {
+                    const userData = await response.json();
+                    document.getElementById('userName').textContent = userData.username;
+                }
+            } catch (error) { console.error('Error fetching user:', error); }
+        }
+
+        async function fetchNotifications() {
+            try {
+                const lowStockResponse = await fetch('/api/products/low_stock/');
+                const lowStock = await lowStockResponse.json();
+                const expiringResponse = await fetch('/api/products/expiring_soon/');
+                const expiring = await expiringResponse.json();
+                
+                let notifications = [];
+                if (lowStock.results && lowStock.results.length > 0) {
+                    notifications.push({ title: '⚠️ مخزون منخفض', message: `${lowStock.results.length} منتج بحاجة لإعادة طلب` });
+                }
+                if (expiring.results && expiring.results.length > 0) {
+                    notifications.push({ title: '⏰ منتجات تنتهي قريباً', message: `${expiring.results.length} منتج سينتهي خلال 30 يوماً` });
+                }
+                
+                document.getElementById('notificationsCount').textContent = notifications.length;
+                const list = document.getElementById('notificationsList');
+                if (notifications.length === 0) {
+                    list.innerHTML = '<div class="notification-item">لا توجد إشعارات جديدة</div>';
+                } else {
+                    list.innerHTML = notifications.map(n => `<div class="notification-item"><div><b>${n.title}</b><br><small>${n.message}</small></div></div>`).join('');
+                }
+            } catch (error) { console.error('Error fetching notifications:', error); }
+        }
+
+        // ==================== دوال الرسوم البيانية ====================
+        async function updateSalesChart() {
+            try {
+                const year = document.getElementById('yearSelect').value;
+                const response = await fetch(`/api/reports/sales/monthly/?year=${year}`);
+                const data = await response.json();
+                
+                const months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+                const salesData = [];
+                for (let i = 1; i <= 12; i++) salesData.push(data.daily_breakdown?.[i] || 0);
+                
+                const total = salesData.reduce((a, b) => a + b, 0);
+                const avg = total / 12;
+                const maxMonth = months[salesData.indexOf(Math.max(...salesData))];
+                
+                document.getElementById('totalSales').textContent = total.toFixed(2) + ' ج.م';
+                document.getElementById('avgSales').textContent = avg.toFixed(2) + ' ج.م';
+                document.getElementById('topMonth').textContent = maxMonth;
+                
+                if (salesChart) salesChart.destroy();
+                const ctx = document.getElementById('salesChart').getContext('2d');
+                salesChart = new Chart(ctx, {
+                    type: 'line',
+                    data: { labels: months, datasets: [{ label: 'المبيعات (ج.م)', data: salesData, borderColor: '#667eea', backgroundColor: 'rgba(102,126,234,0.1)', borderWidth: 3, tension: 0.4, fill: true, pointBackgroundColor: '#667eea', pointBorderColor: '#fff', pointBorderWidth: 2, pointRadius: 4, pointHoverRadius: 6 }] },
+                    options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'top', rtl: true }, tooltip: { callbacks: { label: (context) => `${context.raw.toFixed(2)} ج.م` } } }, scales: { y: { beginAtZero: true, ticks: { callback: (value) => value.toFixed(0) } } } }
+                });
+            } catch (error) { console.error('Error updating sales chart:', error); }
+        }
+
+        async function updateProductsChart() {
+            try {
+                const type = document.getElementById('productTypeSelect').value;
+                let url = '/api/products/';
+                if (type !== 'all') url += `?product_type=${type}`;
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                const products = data.results || data;
+                
+                const categories = {};
+                products.forEach(product => { const catName = product.category_name || 'بدون تصنيف'; categories[catName] = (categories[catName] || 0) + 1; });
+                
+                const colors = ['#667eea', '#764ba2', '#f093fb', '#4facfe', '#43e97b', '#fa709a'];
+                if (productsChart) productsChart.destroy();
+                
+                const ctx = document.getElementById('productsChart').getContext('2d');
+                productsChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: { labels: Object.keys(categories), datasets: [{ data: Object.values(categories), backgroundColor: colors.slice(0, Object.keys(categories).length), borderWidth: 2, borderColor: '#fff' }] },
+                    options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'bottom', rtl: true }, tooltip: { callbacks: { label: (context) => `${context.label}: ${context.raw} منتج` } } } }
+                });
+                
+                const legendHtml = Object.keys(categories).map((cat, i) => `<div style="display: flex; align-items: center; gap: 8px;"><div style="width: 12px; height: 12px; background: ${colors[i % colors.length]}; border-radius: 50%;"></div><span style="font-size: 12px;">${cat}: ${categories[cat]}</span></div>`).join('');
+                document.getElementById('productsLegend').innerHTML = legendHtml;
+            } catch (error) { console.error('Error updating products chart:', error); }
+        }
+
+        async function updateInventoryChart() {
+            try {
+                const response = await fetch('/api/dashboard/stats/');
+                const data = await response.json();
+                const lowStockResponse = await fetch('/api/products/low_stock/');
+                const lowStockData = await lowStockResponse.json();
+                const expiringResponse = await fetch('/api/reports/expiring/');
+                const expiringData = await expiringResponse.json();
+                
+                const goodStock = data.total_products - (lowStockData.results?.length || 0);
+                const lowStock = lowStockData.results?.length || 0;
+                const expired = expiringData.expired?.length || 0;
+                
+                document.getElementById('goodStock').textContent = goodStock;
+                document.getElementById('lowStock').textContent = lowStock;
+                document.getElementById('expiredStock').textContent = expired;
+                
+                if (inventoryChart) inventoryChart.destroy();
+                const ctx = document.getElementById('inventoryChart').getContext('2d');
+                inventoryChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: { labels: ['متوفر', 'مخزون منخفض', 'منتهي الصلاحية'], datasets: [{ label: 'عدد المنتجات', data: [goodStock, lowStock, expired], backgroundColor: ['#4caf50', '#ff9800', '#f44336'], borderRadius: 10 }] },
+                    options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'top', rtl: true } } }
+                });
+            } catch (error) { console.error('Error updating inventory chart:', error); }
+        }
+
+        async function updatePaymentChart() {
+            try {
+                const response = await fetch('/api/sales/');
+                const data = await response.json();
+                const sales = data.results || data;
+                const paymentMethods = { cash: 0, card: 0, insurance: 0 };
+                
+                sales.forEach(sale => { if (paymentMethods[sale.payment_method] !== undefined) paymentMethods[sale.payment_method] += sale.total; });
+                
+                const methodNames = { cash: 'نقدي', card: 'بطاقة ائتمان', insurance: 'تأمين صحي' };
+                if (paymentChart) paymentChart.destroy();
+                
+                const ctx = document.getElementById('paymentChart').getContext('2d');
+                paymentChart = new Chart(ctx, {
+                    type: 'pie',
+                    data: { labels: Object.keys(paymentMethods).map(k => methodNames[k]), datasets: [{ data: Object.values(paymentMethods), backgroundColor: ['#4caf50', '#2196f3', '#ff9800'] }] },
+                    options: { responsive: true, maintainAspectRatio: true, plugins: { tooltip: { callbacks: { label: (context) => `${context.label}: ${context.raw.toFixed(2)} ج.م` } } } }
+                });
+                
+                const total = Object.values(paymentMethods).reduce((a, b) => a + b, 0);
+                const detailsHtml = Object.keys(paymentMethods).map(key => `<div class="payment-item"><span>${methodNames[key]}</span><span><strong>${paymentMethods[key].toFixed(2)} ج.م</strong> (${((paymentMethods[key]/total)*100).toFixed(1)}%)</span></div>`).join('');
+                document.getElementById('paymentDetails').innerHTML = detailsHtml;
+            } catch (error) { console.error('Error updating payment chart:', error); }
+        }
+
+        async function updateTopProductsChart() {
+            try {
+                const response = await fetch('/api/sales/');
+                const data = await response.json();
+                const sales = data.results || data;
+                const productSales = {};
+                
+                for (const sale of sales) {
+                    const itemsResponse = await fetch(`/api/sales/${sale.id}/`);
+                    const itemsData = await itemsResponse.json();
+                    if (itemsData.items) {
+                        itemsData.items.forEach(item => { const name = item.product_name; productSales[name] = (productSales[name] || 0) + item.quantity; });
+                    }
+                }
+                
+                const sorted = Object.entries(productSales).sort((a, b) => b[1] - a[1]).slice(0, 5);
+                if (topProductsChart) topProductsChart.destroy();
+                
+                const ctx = document.getElementById('topProductsChart').getContext('2d');
+                topProductsChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: { labels: sorted.map(p => p[0]), datasets: [{ label: 'الكمية المباعة', data: sorted.map(p => p[1]), backgroundColor: '#667eea', borderRadius: 10 }] },
+                    options: { responsive: true, maintainAspectRatio: true, indexAxis: 'y', plugins: { legend: { position: 'top', rtl: true } } }
+                });
+                
+                const listHtml = sorted.map((p, i) => `<div class="top-product-item"><div class="top-product-rank">${i + 1}</div><div style="flex: 1; margin-right: 10px;">${p[0]}</div><div><strong>${p[1]}</strong> قطعة</div></div>`).join('');
+                document.getElementById('topProductsList').innerHTML = listHtml;
+            } catch (error) { console.error('Error updating top products chart:', error); }
+        }
+
+        async function updateDailySalesChart() {
+            try {
+                const dailyData = [];
+                const days = [];
+                for (let i = 6; i >= 0; i--) {
+                    const date = new Date();
+                    date.setDate(date.getDate() - i);
+                    const dateStr = date.toISOString().split('T')[0];
+                    days.push(dateStr);
+                    const response = await fetch(`/api/reports/sales/daily/?date=${dateStr}`);
+                    const data = await response.json();
+                    dailyData.push(data.total_sales || 0);
+                }
+                
+                if (dailySalesChart) dailySalesChart.destroy();
+                const ctx = document.getElementById('dailySalesChart').getContext('2d');
+                dailySalesChart = new Chart(ctx, {
+                    type: 'line',
+                    data: { labels: days.map(d => d.split('-').slice(1, 3).join('/')), datasets: [{ label: 'المبيعات اليومية', data: dailyData, borderColor: '#ff9800', backgroundColor: 'rgba(255,152,0,0.1)', fill: true, tension: 0.4 }] },
+                    options: { responsive: true, maintainAspectRatio: true, plugins: { tooltip: { callbacks: { label: (context) => `${context.raw.toFixed(2)} ج.م` } } } }
+                });
+                
+                const totalWeek = dailyData.reduce((a, b) => a + b, 0);
+                document.getElementById('dailySummary').innerHTML = `إجمالي الأسبوع: ${totalWeek.toFixed(2)} ج.م | المتوسط اليومي: ${(totalWeek/7).toFixed(2)} ج.م`;
+            } catch (error) { console.error('Error updating daily sales chart:', error); }
+        }
+
+        // ==================== دوال مساعدة ====================
+        function exportChartAsImage(chartId) {
+            const canvas = document.getElementById(chartId);
+            const link = document.createElement('a');
+            link.download = `${chartId}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+
+        function updateAllCharts() {
+            updateSalesChart();
+            updateProductsChart();
+            updateInventoryChart();
+            updatePaymentChart();
+            updateTopProductsChart();
+            updateDailySalesChart();
+        }
+
+        function toggleUserMenu() {
+            const menu = document.getElementById('userMenu');
+            menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+        }
+
+        function toggleNotifications() {
+            const panel = document.getElementById('notificationsPanel');
+            panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+            fetchNotifications();
+        }
+
+        // ==================== إغلاق القوائم عند النقر خارجها ====================
+        document.addEventListener('click', function(event) {
+            if (!event.target.closest('.user-avatar')) document.getElementById('userMenu').style.display = 'none';
+            if (!event.target.closest('.notification-icon')) document.getElementById('notificationsPanel').style.display = 'none';
+        });
+
+        // ==================== تهيئة الصفحة ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchDashboardData();
+            fetchCurrentUser();
+            fetchNotifications();
+            updateAllCharts();
+            setInterval(fetchDashboardData, 30000);
+            setInterval(updateAllCharts, 60000);
+        });
+    </script>
+</body>
+</html>

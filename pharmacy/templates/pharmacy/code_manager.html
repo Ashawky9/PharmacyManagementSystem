@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة التكويد - الصيدلية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Cairo', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 1400px; margin: 0 auto; }
+        
+        /* Header */
+        .header { background: white; border-radius: 20px; padding: 30px; margin-bottom: 30px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
+        .header h1 { color: #333; font-size: 32px; margin-bottom: 10px; }
+        .header h1 i { color: #667eea; margin-left: 10px; }
+        .header p { color: #666; font-size: 16px; }
+        
+        /* Grid */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 25px; margin-bottom: 30px; }
+        
+        /* Cards */
+        .card { background: white; border-radius: 20px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); transition: transform 0.3s ease; }
+        .card:hover { transform: translateY(-5px); }
+        .card h3 { color: #333; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #667eea; display: inline-block; }
+        .card h3 i { color: #667eea; margin-left: 10px; }
+        
+        /* Form */
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; color: #555; font-weight: 500; }
+        select, input { width: 100%; padding: 12px 15px; border: 1px solid #e0e0e0; border-radius: 10px; font-family: 'Cairo', sans-serif; font-size: 14px; transition: all 0.3s ease; }
+        select:focus, input:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102,126,234,0.1); }
+        
+        /* Buttons */
+        button { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 12px 25px; border-radius: 10px; cursor: pointer; font-size: 16px; font-weight: 600; font-family: 'Cairo', sans-serif; width: 100%; transition: all 0.3s ease; }
+        button:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(102,126,234,0.4); }
+        
+        /* Result Box */
+        .code-result { background: #f8f9fa; border-radius: 15px; padding: 20px; margin-top: 20px; display: none; border-right: 4px solid #667eea; }
+        .code-result.success { border-right-color: #4caf50; }
+        .code-result.error { border-right-color: #f44336; }
+        .code-result h4 { margin-bottom: 15px; color: #333; }
+        .code-result pre { background: #2d2d2d; color: #f8f8f2; padding: 15px; border-radius: 10px; overflow-x: auto; font-size: 13px; font-family: monospace; }
+        .barcode-display { text-align: center; padding: 15px; background: white; border: 1px dashed #667eea; border-radius: 10px; font-family: monospace; font-size: 24px; letter-spacing: 2px; margin-top: 15px; }
+        
+        /* Info Box */
+        .info-box { background: #e3f2fd; border-radius: 15px; padding: 20px; margin-top: 15px; }
+        .info-box h4 { color: #1976d2; margin-bottom: 15px; }
+        .info-box p { margin: 8px 0; color: #555; line-height: 1.6; }
+        .info-box code { background: #fff; padding: 2px 8px; border-radius: 5px; font-family: monospace; color: #1976d2; }
+        
+        /* Loading */
+        .loading { text-align: center; padding: 20px; color: #667eea; }
+        .loading i { font-size: 24px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        /* Responsive */
+        @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } .header h1 { font-size: 24px; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-qrcode"></i> نظام إدارة التكويد المتقدم</h1>
+            <p>توليد وإدارة أكواد المنتجات والباركود والأرقام التسلسلية</p>
+        </div>
+
+        <div class="grid">
+            <!-- Card 1: توليد كود منتج -->
+            <div class="card">
+                <h3><i class="fas fa-code"></i> توليد كود منتج جديد</h3>
+                <div class="form-group">
+                    <label>نوع المنتج:</label>
+                    <select id="productType">
+                        <option value="medicine">💊 دواء</option>
+                        <option value="medical_supply">🩺 مستلزمات طبية</option>
+                        <option value="cosmetic">💄 مستحضرات تجميل</option>
+                        <option value="other">📦 أخرى</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>التصنيف:</label>
+                    <select id="categoryId">
+                        <option value="1">💊 أدوية</option>
+                        <option value="2">🩺 مستلزمات طبية</option>
+                        <option value="3">💄 مستحضرات تجميل</option>
+                        <option value="4">💊 فيتامينات ومكملات</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>المورد:</label>
+                    <select id="supplierId">
+                        <option value="1">🏢 المورد الرئيسي</option>
+                        <option value="2">🏢 مستلزمات طبية</option>
+                        <option value="3">🏢 مستحضرات تجميل</option>
+                    </select>
+                </div>
+                <button onclick="generateCode()"><i class="fas fa-magic"></i> توليد الكود</button>
+                <div id="codeResult" class="code-result"></div>
+            </div>
+
+            <!-- Card 2: توليد باركود -->
+            <div class="card">
+                <h3><i class="fas fa-barcode"></i> توليد باركود EAN-13</h3>
+                <div class="form-group">
+                    <label>كود المنتج (12 رقم):</label>
+                    <input type="text" id="productCodeInput" placeholder="أدخل 12 رقم" maxlength="12" pattern="[0-9]{12}">
+                </div>
+                <button onclick="generateBarcode()"><i class="fas fa-qrcode"></i> توليد الباركود</button>
+                <div id="barcodeResult" class="code-result"></div>
+            </div>
+
+            <!-- Card 3: البحث بالكود -->
+            <div class="card">
+                <h3><i class="fas fa-search"></i> البحث بالباركود أو الكود</h3>
+                <div class="form-group">
+                    <label>أدخل الباركود أو كود المنتج:</label>
+                    <input type="text" id="searchCode" placeholder="أدخل الكود للبحث">
+                </div>
+                <button onclick="searchProduct()"><i class="fas fa-search"></i> بحث</button>
+                <div id="searchResult" class="code-result"></div>
+            </div>
+
+            <!-- Card 4: توليد رقم دفعة -->
+            <div class="card">
+                <h3><i class="fas fa-layer-group"></i> توليد رقم دفعة (Batch)</h3>
+                <button onclick="generateBatch()"><i class="fas fa-sync-alt"></i> توليد رقم دفعة جديد</button>
+                <div id="batchResult" class="code-result"></div>
+            </div>
+        </div>
+
+        <!-- شرح النظام -->
+        <div class="card">
+            <h3><i class="fas fa-graduation-cap"></i> شرح نظام التكويد</h3>
+            <div class="info-box">
+                <h4>📌 أنواع الأكواد:</h4>
+                <p><strong>1. كود المنتج الأساسي:</strong> يتكون من 4 أجزاء (نوع المنتج-رقم التصنيف-رقم المورد-رقم تسلسلي)</p>
+                <p><strong>مثال:</strong> <code>MED-01-01-0001</code> (دواء - تصنيف 1 - مورد 1 - المنتج الأول)</p>
+                <br>
+                <p><strong>2. الباركود EAN-13:</strong> يتكون من 13 رقم (كود الدولة + كود الشركة + كود المنتج + رقم اختباري)</p>
+                <p><strong>مثال:</strong> <code>6281002001234</code> (مصر - شركة الأدوية - منتج - رقم تحقق)</p>
+                <br>
+                <p><strong>3. رقم الدفعة (Batch Number):</strong> يتكون من التاريخ + رقم عشوائي</p>
+                <p><strong>مثال:</strong> <code>BATCH-20240115-1234</code></p>
+            </div>
+            
+            <div class="info-box" style="margin-top: 15px; background: #e8f5e9;">
+                <h4>💡 نصائح هامة:</h4>
+                <p>✓ استخدم الباركود للبحث السريع عن المنتجات في نظام البيع</p>
+                <p>✓ رقم الدفعة يساعد في تتبع المنتجات واستدعائها</p>
+                <p>✓ الكود الفريد يضمن عدم تكرار المنتجات</p>
+                <p>✓ يمكنك طباعة الباركود كملصقات للمنتجات</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // دالة للحصول على CSRF token
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // دالة عرض النتيجة
+        function showResult(elementId, success, title, content) {
+            const element = document.getElementById(elementId);
+            element.className = `code-result ${success ? 'success' : 'error'}`;
+            element.innerHTML = `
+                <h4><i class="fas ${success ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i> ${title}</h4>
+                ${content}
+            `;
+            element.style.display = 'block';
+        }
+
+        // 1. توليد كود منتج
+        async function generateCode() {
+            const resultDiv = document.getElementById('codeResult');
+            resultDiv.className = 'code-result';
+            resultDiv.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin"></i> جاري التوليد...</div>';
+            resultDiv.style.display = 'block';
+            
+            const data = {
+                product_type: document.getElementById('productType').value,
+                category_id: document.getElementById('categoryId').value,
+                supplier_id: document.getElementById('supplierId').value
+            };
+            
+            try {
+                const response = await fetch('/api/codes/generate/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showResult('codeResult', true, 'تم التوليد بنجاح', `
+                        <pre>
+╔══════════════════════════════════════╗
+║           معلومات الكود              ║
+╠══════════════════════════════════════╣
+║ كود المنتج    : ${result.product_code}
+║ الباركود      : ${result.barcode}
+║ رقم الدفعة    : ${result.batch_number}
+╚══════════════════════════════════════╝
+                        </pre>
+                        <div class="barcode-display">${result.barcode}</div>
+                    `);
+                } else {
+                    showResult('codeResult', false, 'خطأ', `<p>${result.error || 'حدث خطأ غير متوقع'}</p>`);
+                }
+            } catch (error) {
+                showResult('codeResult', false, 'خطأ في الاتصال', `<p>${error.message}</p>`);
+            }
+        }
+
+        // 2. توليد باركود
+        function generateBarcode() {
+            const productCode = document.getElementById('productCodeInput').value;
+            
+            if (productCode.length !== 12) {
+                alert('يرجى إدخال 12 رقم بالضبط');
+                return;
+            }
+            
+            if (!/^\d+$/.test(productCode)) {
+                alert('يرجى إدخال أرقام فقط');
+                return;
+            }
+            
+            // حساب الرقم الاختباري
+            let total = 0;
+            for (let i = 0; i < productCode.length; i++) {
+                const weight = (i % 2 === 0) ? 1 : 3;
+                total += parseInt(productCode[i]) * weight;
+            }
+            const checkDigit = (10 - (total % 10)) % 10;
+            const barcode = productCode + checkDigit;
+            
+            showResult('barcodeResult', true, 'تم توليد الباركود', `
+                <pre>
+الكود الأساسي   : ${productCode}
+الرقم الاختباري : ${checkDigit}
+الباركود الكامل : ${barcode}
+                </pre>
+                <div class="barcode-display">${barcode}</div>
+            `);
+        }
+
+        // 3. البحث عن منتج
+        async function searchProduct() {
+            const code = document.getElementById('searchCode').value;
+            
+            if (!code) {
+                alert('يرجى إدخال كود أو باركود');
+                return;
+            }
+            
+            const resultDiv = document.getElementById('searchResult');
+            resultDiv.className = 'code-result';
+            resultDiv.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin"></i> جاري البحث...</div>';
+            resultDiv.style.display = 'block';
+            
+            try {
+                const response = await fetch(`/api/codes/info/${encodeURIComponent(code)}/`);
+                const result = await response.json();
+                
+                if (result.found) {
+                    showResult('searchResult', true, 'تم العثور على المنتج', `
+                        <pre>
+╔══════════════════════════════════════╗
+║           بيانات المنتج              ║
+╠══════════════════════════════════════╣
+║ الاسم         : ${result.product.name}
+║ الكود         : ${result.product.code}
+║ الباركود      : ${result.product.barcode}
+║ السعر         : ${result.product.price} ج.م
+║ الكمية        : ${result.product.quantity}
+║ تاريخ الصلاحية: ${result.product.expiry_date}
+║ رقم الدفعة    : ${result.product.batch_number}
+╚══════════════════════════════════════╝
+                        </pre>
+                    `);
+                } else {
+                    showResult('searchResult', false, 'غير موجود', `<p>${result.message || 'المنتج غير موجود'}</p>`);
+                }
+            } catch (error) {
+                showResult('searchResult', false, 'خطأ', `<p>${error.message}</p>`);
+            }
+        }
+
+        // 4. توليد رقم دفعة
+        async function generateBatch() {
+            const resultDiv = document.getElementById('batchResult');
+            resultDiv.className = 'code-result';
+            resultDiv.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin"></i> جاري التوليد...</div>';
+            resultDiv.style.display = 'block';
+            
+            try {
+                const response = await fetch('/api/codes/batch/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showResult('batchResult', true, 'رقم الدفعة الجديد', `
+                        <div class="barcode-display">${result.batch_number}</div>
+                    `);
+                } else {
+                    showResult('batchResult', false, 'خطأ', `<p>${result.error}</p>`);
+                }
+            } catch (error) {
+                showResult('batchResult', false, 'خطأ في الاتصال', `<p>${error.message}</p>`);
+            }
+        }
+    </script>
+</body>
+</html>
